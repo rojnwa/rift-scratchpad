@@ -32,6 +32,9 @@ use rift_client::{
 /// Rift hides inactive-workspace windows the same way: all but one pixel past a bottom corner.
 const REVEAL_PX: f64 = 1.0;
 
+/// Lets rift's modifier drag move and resize a shown window. rift-client doesn't export it yet.
+const ALLOW_MODIFIER_DRAG: WindowClaimFlags = WindowClaimFlags::from_bits_retain(1 << 1);
+
 type AxResult<T> = Result<T, AXError>;
 
 unsafe extern "C-unwind" {
@@ -147,8 +150,11 @@ impl Scratchpad {
         }
         let origin = self.client.get_window_info(id)?.frame.origin;
         // Focus follows mouse would otherwise raise whatever the pointer crosses over it.
+        let flags = WindowClaimFlags::SUPPRESS_FOCUS_FOLLOWS_MOUSE;
+        // A rift without modifier drag for claimed windows rejects the unknown bit.
         self.session
-            .claim_window_with_flags(id, WindowClaimFlags::SUPPRESS_FOCUS_FOLLOWS_MOUSE)?;
+            .claim_window_with_flags(id, flags | ALLOW_MODIFIER_DRAG)
+            .or_else(|_| self.session.claim_window_with_flags(id, flags))?;
         let position = CGPoint::new(origin.x, origin.y);
         self.hide(Window { id, ax, position })
     }

@@ -11,6 +11,9 @@ API (rift 0.8.0 or newer).
   `--toggle-parks`: then it parks the focused window, so one key is enough.
 - Windows are claimed with rift's `SUPPRESS_FOCUS_FOLLOWS_MOUSE` flag, so while a scratchpad
   window has focus, hovering other windows doesn't bury it.
+- They are also claimed with `ALLOW_MODIFIER_DRAG`, so a shown window moves and resizes with
+  rift's modifier drag, on a rift that supports it. An older rift rejects the flag, and the
+  window is claimed without it.
 - Quitting puts parked windows back and hands every claimed window back to rift.
 
 ## Setup
